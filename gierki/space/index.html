@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <style>
+    #gameArea {
+      width: 1000px;
+      height: 700px;
+      border: 1px solid black;
+      margin-left: 100px;
+      position: relative;
+    }
+    #player {
+      background-image: url("player.jpg");
+      width: 70px;
+      height: 80px;
+      position: absolute;
+      top: 90%;
+      left: 40%;
+      pointer-events: none;
+    }
+    .enemies {
+      width: 50%;
+      position: absolute;
+      height: 100px;
+      border: 1px solid red;
+    }
+    .enemy {
+      width: 50px;
+      height: 20px;
+      position: absolute;
+      background-image: url("enemy.jpg");
+      border: yellow 1px solid;
+    }
+    .shoot {
+      height: 50px;
+      width: 10px;
+      background-color: greenyellow;
+      position: absolute;
+    }
+  </style>
+  <body>
+    <div id="gameArea">
+      <div class="enemies"></div>
+      <div id="player"></div>
+    </div>
+    <script>
+      const gameArea = document.querySelector("#gameArea");
+      const player = document.querySelector("#player");
+      const enemies = document.querySelector(".enemies");
+
+      let direct = "left";
+      let leftMargin = 0;
+      let topMargin = 0;
+      let isShoot = false;
+      let playerX = 430;
+
+      //generacja alienow
+      for (let i = 0; i < 10; i++) {
+        for (let j = 0; j < 5; j++) {
+          const alien = document.createElement("div");
+          alien.classList.add("enemy");
+          enemies.append(alien);
+          alien.style.left = i * 50 + "px";
+          alien.style.top = j * 20 + "px";
+          alien.id = i + "-" + j;
+        }
+      }
+      let move = setInterval(function () {
+        if (direct == "left") {
+          if (leftMargin == 500) {
+            direct = "right";
+            topMargin += 20;
+            enemies.style.top = topMargin + "px";
+            if (topMargin >= 520) {
+              clearInterval(move);
+            }
+            return;
+          }
+          leftMargin += 50;
+          enemies.style.left = leftMargin + "px";
+        } else if (direct == "right") {
+          if (leftMargin == 0) {
+            direct = "left";
+            topMargin += 20;
+            enemies.style.top = topMargin + "px";
+            if (topMargin >= 520) {
+              clearInterval(move);
+            }
+            return;
+          }
+          leftMargin -= 50;
+          enemies.style.left = leftMargin + "px";
+        }
+      }, 1000);
+
+      gameArea.addEventListener("mousemove", (e) => {
+        if (e.offsetX < 0 || e.offsetX > 1000) return;
+        playerX = e.offsetX - player.offsetWidth / 2;
+        if (playerX <= 0) playerX = 0;
+        else if (playerX >= 930) playerX = 930;
+        player.style.left = playerX + "px";
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (isShoot) return;
+          isShoot = true;
+          let beam = document.createElement("div");
+          beam.classList.add("shoot");
+          beam.style.left = (playerX + 35) + "px";
+          let beamTop = 600;
+          beam.style.top = beamTop + "px";
+          gameArea.append(beam);
+
+          let shoot = setInterval(function () {
+            beamTop -= 20;
+            beam.style.top = beamTop + "px";
+            
+
+            const allAliens = document.querySelectorAll(".enemy");
+            for (let i = 0; i < allAliens.length; i++) {
+              const alien = allAliens[i];
+              const alienLeft = alien.offsetLeft + leftMargin; // pozycja aliena + ruch grupy
+              const alienTop = alien.offsetTop + topMargin;
+
+              if (
+                playerX + 35 + 10 > alienLeft &&
+                playerX + 35 < alienLeft + 50 &&
+                beamTop < alienTop + 20 &&
+                beamTop + 50 > alienTop
+              ) {
+                alien.remove();
+                beam.remove();
+                isShoot = false;
+                clearInterval(shoot);
+                break;
+              }
+            }
+
+            if (beamTop < 0) {
+              isShoot = false;
+              beam.remove();
+              clearInterval(shoot);
+            }
+          }, 10);
+        }
+      });
+    </script>
+  </body>
+</html>

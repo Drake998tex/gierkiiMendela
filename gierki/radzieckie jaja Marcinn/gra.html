@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radzieckie Jaja</title>
+    <style>
+        #plansza {
+            border: solid 2px black;
+            box-sizing: border-box;
+            height: 604px;
+            width: 804px;
+            position: relative;
+        }
+
+        #plat1,
+        #plat2,
+        #plat3,
+        #plat4 {
+            height: 5px;
+            width: 250px;
+            background-color: black;
+            position: absolute;
+        }
+
+        #plat1 {
+            left: -15px;
+            top: 150px;
+            transform: rotate(30deg)
+        }
+
+        #plat2 {
+            left: -15px;
+            top: 400px;
+            transform: rotate(30deg)
+        }
+
+        #plat3 {
+            top: 150px;
+            left: 566px;
+            transform: rotate(150deg)
+        }
+
+        #plat4 {
+            top: 400px;
+            left: 566px;
+            transform: rotate(150deg)
+        }
+
+        #kosz {
+            height: 100px;
+            width: 100px;
+            top: 200px;
+            left: 230px;
+            background-image: url(kosz.jpg);
+            background-size: cover;
+            position: absolute;
+        }
+
+        .jajo {
+            height: 10px;
+            width: 10px;
+            border-radius: 50%;
+            background-color: black;
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="plansza">
+        <div id="plat1"></div>
+        <div id="plat2"></div>
+        <div id="plat3"></div>
+        <div id="plat4"></div>
+        <div id="kosz"></div>
+    </div>
+    <div id="score"></div>
+
+    <script>
+        let score = 0
+        let plansza = document.getElementById("plansza")
+
+        let wynik = document.getElementById("score")
+        wynik.innerHTML = score
+
+
+        let pozkosz = 1
+        let kosz = document.getElementById("kosz")
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "1") {
+                let kosz = document.getElementById("kosz")
+                kosz.style.top = "200px"
+                kosz.style.left = "230px"
+                pozkosz = 1
+
+            };
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "q") {
+                let kosz = document.getElementById("kosz")
+                kosz.style.top = "450px"
+                kosz.style.left = "230px"
+                pozkosz = 2
+
+            };
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "2") {
+                let kosz = document.getElementById("kosz")
+                kosz.style.top = "200px"
+                kosz.style.left = "454px"
+                pozkosz = 3
+
+            };
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "w") {
+                let kosz = document.getElementById("kosz")
+                kosz.style.top = "450px"
+                kosz.style.left = "454px"
+
+                pozkosz = 4
+            };
+        });
+        let los = 0
+        setInterval(function () {
+            los = Math.floor(Math.random() * 4) + 1
+            if (los == 1) {
+                lg()
+            }
+            if (los == 2) {
+                pg()
+            }
+            if (los == 3) {
+                ld()
+            }
+            if (los == 4) {
+                pd()
+            }
+
+
+        }, 3000);
+
+
+
+
+        function lg() {
+            let licznik = 0;
+            let wymz = 120;
+            let wymy = 140;
+
+            const jajo = document.createElement("div");
+            jajo.classList.add("jajo");
+            plansza.appendChild(jajo);
+
+            jajo.style.left = "60px";
+            jajo.style.top = "100px";
+
+            function tick() {
+                if (licznik < 3) {
+                    jajo.style.top = wymy + "px";
+                    jajo.style.left = wymz + "px";
+
+                    wymz += 60;
+                    wymy += 40;
+                    licznik += 1;
+
+                    setTimeout(tick, 3000);
+                    return;
+                }
+
+
+                jajo.remove();
+
+                if (pozkosz == 1) {
+                    console.log("dobrze");
+                    score += 1;
+
+                } else {
+                    console.log("zle");
+                }
+            }
+
+            setTimeout(tick, 3000);
+        }
+
+        function ld() {
+            let licznik = 0;
+            let wymz = 120;
+            let wymy = 390;
+
+            const jajo = document.createElement("div");
+            jajo.classList.add("jajo");
+            plansza.appendChild(jajo);
+
+            jajo.style.left = "60px";
+            jajo.style.top = "350px";
+
+            function tick() {
+                if (licznik < 3) {
+                    jajo.style.top = wymy + "px";
+                    jajo.style.left = wymz + "px";
+
+                    wymz += 60;
+                    wymy += 40;
+                    licznik += 1;
+
+                    setTimeout(tick, 3000);
+                    return;
+                }
+
+                
+                jajo.remove();
+
+                if (pozkosz == 2) {
+                    console.log("dobrze1");
+                    score += 1;
+                    
+                } else {
+                    console.log("zle");
+                }
+            }
+
+            setTimeout(tick, 3000);
+        }
+
+       
+        function pg() {
+            let licznik = 0;
+            let wymz = 670;
+            let wymy = 140;
+
+            const jajo = document.createElement("div");
+            jajo.classList.add("jajo");
+            plansza.appendChild(jajo);
+
+            jajo.style.left = "730px";
+            jajo.style.top = "100px";
+
+            function tick() {
+                if (licznik < 3) {
+                    jajo.style.top = wymy + "px";
+                    jajo.style.left = wymz + "px";
+
+                    wymz -= 60;
+                    wymy += 40;
+                    licznik += 1;
+
+                    setTimeout(tick, 3000);
+                    return;
+                }
+
+                
+                jajo.remove();
+
+                if (pozkosz == 3) {
+                    console.log("dobrze1");
+                    score += 1;
+                   
+                } else {
+                    console.log("zle");
+                }
+            }
+
+            setTimeout(tick, 3000);
+        }
+
+        function pd() {
+            let licznik = 0;
+            let wymz = 670;
+            let wymy = 390;
+
+            const jajo = document.createElement("div");
+            jajo.classList.add("jajo");
+            plansza.appendChild(jajo);
+
+            jajo.style.left = "730px";
+            jajo.style.top = "350px";
+
+            function tick() {
+                if (licznik < 3) {
+                    jajo.style.top = wymy + "px";
+                    jajo.style.left = wymz + "px";
+
+                    wymz -= 60;
+                    wymy += 40;
+                    licznik += 1;
+
+                    setTimeout(tick, 3000);
+                    return;
+                }
+
+                
+                jajo.remove();
+
+                if (pozkosz == 4) {
+                    console.log("dobrze1");
+                    score += 1;
+                    
+                } else {
+                    console.log("zle");
+                }
+            }
+
+            setTimeout(tick, 3000);
+        }
+
+
+
+        setInterval(function () { wynik.innerHTML = score }, 10);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Radzieckie Jaja</title>
+    <style>
+        #plansza {
+            width: 804px;
+            height: 604px;
+            border: 1px solid black;
+            position: relative;
+        }
+
+        #plat1, #plat2, #plat3, #plat4 {
+            height: 5px;
+            width: 250px;
+            background-color: black;
+            position: absolute;
+        }
+
+        #plat1 { left: -15px; top: 150px; transform: rotate(30deg); }
+        #plat2 { left: -15px; top: 400px; transform: rotate(30deg); }
+        #plat3 { top: 150px; left: 566px; transform: rotate(150deg); }
+        #plat4 { top: 400px; left: 566px; transform: rotate(150deg); }
+
+        /* A: pola sekcji generowane pętlą przez JS */
+        .sekcja {
+            width: 402px;
+            height: 604px;
+            position: absolute;
+            top: 0;
+            pointer-events: none;
+        }
+
+        #kosz {
+            width: 60px;
+            height: 40px;
+            background-color: blue;
+            position: absolute;
+        }
+
+        .jajo {
+            width: 10px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: black;
+            position: absolute;
+        }
+    </style>
+</head>
+<body>
+    <div id="plansza">
+        <div id="plat1"></div>
+        <div id="plat2"></div>
+        <div id="plat3"></div>
+        <div id="plat4"></div>
+        <div id="kosz"></div>
+    </div>
+    <div id="score">Wynik: 0</div>
+    <div id="lives">Zycia: 3</div>
+
+    <script>
+        let score = 0
+        let zycia = 3
+        let pozkosz = 1
+
+        const plansza = document.getElementById("plansza")
+        const kosz = document.getElementById("kosz")
+        const scoreEl = document.getElementById("score")
+        const livesEl = document.getElementById("lives")
+
+        // A: dynamiczne wygenerowanie pętlą wszystkich 4 sekcji (pól)
+        // sekcje: 1=lewa góra, 2=lewa dół, 3=prawa góra, 4=prawa dół
+        let sekcje = []
+        let pozycjeKosza = [
+            { top: 200, left: 230 },   // sekcja 1 - lewa góra
+            { top: 450, left: 230 },   // sekcja 2 - lewa dół
+            { top: 200, left: 514 },   // sekcja 3 - prawa góra
+            { top: 450, left: 514 },   // sekcja 4 - prawa dół
+        ]
+
+        for (let i = 0; i < 4; i++) {
+            let s = document.createElement("div")
+            s.classList.add("sekcja")
+            s.id = "sekcja" + (i + 1)
+            s.style.left = (i < 2 ? 0 : 402) + "px"
+            s.style.top = (i % 2 == 0 ? 0 : 302) + "px"
+            s.style.height = "302px"
+            s.style.width = "402px"
+            plansza.appendChild(s)
+            sekcje.push(s)
+        }
+
+        // ustawienie kosza i podświetlenie aktywnej sekcji (B)
+        function ustawKosz(nr) {
+            pozkosz = nr
+            kosz.style.top = pozycjeKosza[nr - 1].top + "px"
+            kosz.style.left = pozycjeKosza[nr - 1].left + "px"
+
+            // B: podświetlanie aktywnego box'a
+            for (let i = 0; i < 4; i++) {
+                sekcje[i].style.backgroundColor = ""
+            }
+            sekcje[nr - 1].style.backgroundColor = "rgba(255, 0, 0, 0.15)"
+        }
+
+        ustawKosz(1)
+
+        // B: 4 klawisze sterowania
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "1") ustawKosz(1)
+            if (e.key === "q" || e.key === "Q") ustawKosz(2)
+            if (e.key === "2") ustawKosz(3)
+            if (e.key === "w" || e.key === "W") ustawKosz(4)
+        })
+
+        // A: dane startowe jajek — wygenerowane pętlą
+        // każda sekcja: startX, startY, dx, dy (kierunek ruchu)
+        let konfig = []
+        for (let i = 0; i < 4; i++) {
+            let lewaStrona = (i < 2)
+            let gornaPolowa = (i % 2 == 0)
+            konfig.push({
+                startLeft: lewaStrona ? 60 : 730,
+                startTop:  gornaPolowa ? 100 : 350,
+                dx: lewaStrona ? 60 : -60,
+                dy: 40,
+                sekcja: i + 1
+            })
+        }
+
+        // C: każda sekcja ma swój własny niezależny cykl (setInterval osobno)
+        // C a): każda sekcja spawnuje jajko co swój interwał (cały czas na jednej sekcji)
+        // C b): losowa sekcja też możliwa — ale każda w swoim cyklu
+
+        function spawnJajko(i) {
+            let k = konfig[i]
+
+            let licznik = 0
+            let wymLeft = k.startLeft + k.dx
+            let wymTop  = k.startTop  + k.dy
+
+            const jajo = document.createElement("div")
+            jajo.classList.add("jajo")
+            plansza.appendChild(jajo)
+            jajo.style.left = k.startLeft + "px"
+            jajo.style.top  = k.startTop  + "px"
+
+            function tick() {
+                if (licznik < 3) {
+                    jajo.style.top  = wymTop  + "px"
+                    jajo.style.left = wymLeft + "px"
+                    wymLeft += k.dx
+                    wymTop  += k.dy
+                    licznik++
+                    setTimeout(tick, 800)
+                    return
+                }
+                jajo.remove()
+                // E: zbieranie tego gdzie aktualnie jest koszyk
+                if (pozkosz == k.sekcja) {
+                    score++
+                    scoreEl.innerHTML = "Wynik: " + score
+                } else {
+                    // D: obsługa życia
+                    zycia--
+                    livesEl.innerHTML = "Zycia: " + zycia
+                    if (zycia <= 0) {
+                        alert("Koniec gry! Wynik: " + score)
+                    }
+                }
+            }
+            setTimeout(tick, 800)
+        }
+
+        // C: każda sekcja ma swój własny setInterval — niezależny cykl
+        // E b): dzięki temu wiele jaj może lecieć jednocześnie
+        for (let i = 0; i < 4; i++) {
+            let opoznienie = [0, 750, 1500, 2250]   // przesunięte starty
+            setTimeout(function(idx) {
+                setInterval(function() {
+                    spawnJajko(idx)
+                }, 3000)
+            }, opoznienie[i], i)
+        }
+    </script>
+</body>
+</html>

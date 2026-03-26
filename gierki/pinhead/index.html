@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      #gameArea {
+        width: 500px;
+        height: 700px;
+        margin-left: 300px;
+        border: 1px solid black;
+        position: relative;
+      }
+      #player {
+        background-color: red;
+        top: 650px;
+        width: 20px;
+        height: 50px;
+        left: 50%;
+        position: absolute;
+        pointer-events: none;
+      }
+      .balls {
+        width: 100%;
+        border: 1px solid red;
+        height: 150px;
+        position: absolute;
+        pointer-events: none;
+      }
+      .ball {
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        border: 1px solid yellow;
+        position: absolute;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="gameArea">
+      <div class="balls"></div>
+      <div id="player"></div>
+    </div>
+    <div id="ile"></div>
+    <script>
+      const gameArea = document.querySelector("#gameArea");
+      const player = document.querySelector("#player");
+      const balls = document.querySelector(".balls");
+      const ile = document.querySelector("#ile");
+      const hat = document.createElement("div")
+       player.append(hat)
+      
+      
+      let playerX = 225;
+      let ballons = [];
+      let canFall = true;
+      let count = 0;
+
+      for (let i = 0; i < 10; i++) {
+        for (let j = 0; j < 3; j++) {
+          let ball = document.createElement("div");
+          ball.classList.add("ball");
+          ball.style.left = i * 50 + "px";
+          ball.style.top = j * 50 + "px";
+          let color = Math.floor(Math.random() * 3);
+          if (color == 0) ball.style.backgroundColor = "blue";
+          else if (color == 1) ball.style.backgroundColor = "purple";
+          else if (color == 2) ball.style.backgroundColor = "orange";
+          ball.id = i + "-" + j;
+          balls.append(ball);
+          ballons.push(i + "-" + j);
+        }
+      }
+      let width = -500;
+      let enter = setInterval(function () {
+        if (width >= 0) {
+          fall();
+          clearInterval(enter);
+        }
+        balls.style.left = width + "px";
+        width += 25;
+      }, 100);
+
+      gameArea.addEventListener("mousemove", function (e) {
+        if (e.offsetX < 0 || e.offsetX > 1000) return;
+        playerX = e.offsetX - player.offsetWidth / 2;
+        if (playerX >= 480) playerX = 480;
+        else if (playerX <= 0) playerX = 0;
+        player.style.left = playerX + "px";
+      });
+
+      //spadanie
+      function fall() {
+        if (!canFall) return;
+        canFall = false;
+        let number = Math.floor(Math.random() * ballons.length);
+        let ballonId = ballons[number];
+        let ballon = document.getElementById(ballonId);
+        let ballonTop = ballon.offsetTop;
+        let ballonLeft =
+          parseFloat(ballon.style.left) + parseFloat(balls.style.left);
+        let dx = Math.random() * 11 - 5;
+        let fallOff = setInterval(function () {
+          ballonTop += 20;
+          ballonLeft += dx;
+
+          // daj to:
+          if (
+            ballonTop + 50 >= player.offsetTop &&
+            ballonLeft + 50 >= playerX &&
+            ballonLeft <= playerX + player.offsetWidth
+          ) {
+            count++;
+            hat.append(ballon)
+            ballon.style.left = "0px"
+            ballon.style.top= -((count)%5) *50 +"px"
+            
+           if(count % 5 == 0) hat.innerHTML = ""
+            
+            console.log("zlapałes!!!");
+            ile.innerHTML = "Złapałeś " + count + "balonow";
+            ballons.splice(ballons.lastIndexOf(ballonId), 1);
+            
+            clearInterval(fallOff);
+            canFall = true;
+            if (ballons.length > 0) fall();
+            return
+          } else if (ballonTop >= 650) {
+            ballons.splice(ballons.lastIndexOf(ballonId), 1);
+            ballon.remove();
+            clearInterval(fallOff);
+            canFall = true;
+            if (ballons.length > 0) fall();
+            return
+          }
+          ballon.style.top = ballonTop + "px";
+          ballon.style.left = ballonLeft + "px";
+        }, 100);
+      }
+    </script>
+  </body>
+</html>
